@@ -206,10 +206,17 @@ export default function HomePage({ data }) {
               </p>
             </div>
             <div className="authors-teaser__grid">
-              {authors.map(author => (
+              {authors.map(author => {
+                const avatarSrc = author.photo?.url
+                  ? `${author.photo.url}?w=136&h=136&fit=crop&auto=format&q=80`
+                  : null
+                return (
                 <div key={author.id} className="author-card">
                   <div className="author-card__avatar" aria-hidden="true">
-                    <span className="author-card__initials">{initials(author.name)}</span>
+                    {avatarSrc
+                      ? <img src={avatarSrc} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      : <span className="author-card__initials">{initials(author.name)}</span>
+                    }
                   </div>
                   <div>
                     <span className="author-card__name">{author.name}</span>
@@ -221,7 +228,8 @@ export default function HomePage({ data }) {
                     </span>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
             <Link to="/authors/" className="text-link">Full profiles</Link>
           </div>
@@ -276,6 +284,10 @@ export const query = graphql`
         name
         bio
         age
+        photo {
+          url
+          alt
+        }
       }
     }
   }

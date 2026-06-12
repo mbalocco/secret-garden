@@ -247,7 +247,14 @@ export default function PlantPage({ data }) {
                 {plant.author && (
                   <div className="tip-attribution">
                     <div className="tip-avatar" aria-hidden="true">
-                      <span className="tip-initials">{initials(plant.author.name)}</span>
+                      {plant.author.photo?.url
+                        ? <img
+                            src={`${plant.author.photo.url}?w=60&h=60&fit=crop&auto=format&q=80`}
+                            alt=""
+                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                          />
+                        : <span className="tip-initials">{initials(plant.author.name)}</span>
+                      }
                     </div>
                     <span className="tip-name">{plant.author.name}</span>
                     {plant.author.age && (
@@ -343,6 +350,9 @@ export const query = graphql`
       author {
         name
         age
+        photo {
+          url
+        }
       }
     }
   }

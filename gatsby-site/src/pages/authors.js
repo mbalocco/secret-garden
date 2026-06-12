@@ -47,17 +47,9 @@ function AuthorProfile({ author, plants, reverse, id }) {
   const thumbUrl = (photo) =>
     photo?.url ? `${photo.url}?w=90&h=90&fit=crop&auto=format&q=80` : null
 
-  const portraitUrl = (name) => {
-    // Placeholder portraits from Unsplash — replace with a DatoCMS photo field for production
-    const PORTRAITS = {
-      'Elena Marchetti': 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=900&h=1100&fit=crop&auto=format&q=85',
-      'Thomas Greaves':  'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=900&h=1100&fit=crop&auto=format&q=85',
-      'Suki Nakamura':   'https://images.unsplash.com/photo-1515077678510-ce3bdf418862?w=900&h=1100&fit=crop&auto=format&q=85',
-    }
-    return PORTRAITS[name] || null
-  }
-
-  const portrait = portraitUrl(author.name)
+  const portraitSrc = author.photo?.url
+    ? `${author.photo.url}?w=900&h=1100&fit=crop&auto=format&q=85`
+    : null
 
   return (
     <article
@@ -65,11 +57,11 @@ function AuthorProfile({ author, plants, reverse, id }) {
       id={id}
     >
       <div className="profile__photo">
-        {portrait ? (
+        {portraitSrc ? (
           <img
             className="profile__photo-img"
-            src={portrait}
-            alt={author.name}
+            src={portraitSrc}
+            alt={author.photo?.alt || author.name}
             loading="lazy"
             decoding="async"
           />
@@ -187,6 +179,10 @@ export const query = graphql`
         name
         age
         bio
+        photo {
+          url
+          alt
+        }
       }
     }
     allDatoCmsPlant(sort: { commonName: ASC }) {
