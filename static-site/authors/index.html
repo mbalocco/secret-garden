@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Botanists — Secret Garden</title>
+  <meta name="description" content="Meet Elena Marchetti, Thomas Greaves, and Suki Nakamura — the three botanists behind Secret Garden's plant care guides.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,opsz,wght@0,8..144,400..700;1,8..144,400..700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ────────────────────────────────────────────────── */
+    :root {
+      --bg:           oklch(1.000 0.000 0);
+      --surface:      oklch(0.970 0.008 261);
+      --ink:          oklch(0.18  0.020 261);
+      --muted:        oklch(0.50  0.010 261);
+      --border:       oklch(0.88  0.008 261);
+      --primary:      oklch(0.476 0.207 261.2);
+      --primary-text: oklch(0.40  0.207 261.2);
+      --primary-dark: oklch(0.34  0.207 261.2);
+
+      --font-d: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      --font-s: 'Barlow', system-ui, -apple-system, sans-serif;
+      --ease:   cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── Reset ─────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-s);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img { display: block; }
+    a   { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; padding: 0; }
+
+    /* ── Utility ────────────────────────────────────────────────── */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-inline: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    /* ── Nav ────────────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 100;
+      padding-block: 1.25rem;
+      background: oklch(1.000 0.000 0 / 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav__logo {
+      font-family: var(--font-d);
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: var(--ink);
+      font-variation-settings: 'opsz' 16;
+    }
+    .nav__links {
+      display: flex;
+      gap: 2rem;
+    }
+    .nav__links a {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--muted);
+      transition: color 200ms;
+    }
+    .nav__links a:hover,
+    .nav__links a[aria-current="page"] { color: var(--ink); }
+    :is(.nav__logo, .nav__links a):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ── Page header ─────────────────────────────────────────────── */
+    .page-header {
+      padding-top: clamp(9rem, 17vw, 13rem);
+      padding-bottom: clamp(4rem, 8vw, 6.5rem);
+      border-bottom: 1px solid var(--border);
+    }
+    .page-header__title {
+      font-family: var(--font-d);
+      font-size: clamp(3.5rem, 8vw, 6rem);
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.025em;
+      font-variation-settings: 'opsz' 72;
+      text-wrap: balance;
+      margin-bottom: 1.375rem;
+    }
+    .page-header__sub {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+      font-weight: 400;
+      color: var(--muted);
+      max-width: 60ch;
+      line-height: 1.65;
+      font-variation-settings: 'opsz' 16;
+      text-wrap: pretty;
+    }
+
+    /* ── Author profiles ────────────────────────────────────────── */
+    .author-profile {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: 78vh;
+      border-bottom: 1px solid var(--border);
+      /* animation — start visible so content never ships blank */
+    }
+    .author-profile.will-reveal {
+      opacity: 0;
+      transform: translateY(26px);
+    }
+    .author-profile.will-reveal.revealed {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Photo panel */
+    .profile__photo {
+      overflow: hidden;
+      /* grid column set per variant below */
+    }
+    .profile__photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform 800ms var(--ease);
+    }
+    .author-profile:hover .profile__photo img {
+      transform: scale(1.04);
+    }
+
+    /* Content panel */
+    .profile__content {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(3.5rem, 7vw, 6rem) clamp(2.5rem, 5.5vw, 5rem);
+    }
+
+    /* Default: photo left, content right */
+    .profile__photo   { grid-column: 1; grid-row: 1; }
+    .profile__content { grid-column: 2; grid-row: 1; }
+
+    /* Reverse: content left, photo right */
+    .author-profile--reverse .profile__photo   { grid-column: 2; }
+    .author-profile--reverse .profile__content { grid-column: 1; }
+
+    /* Name */
+    .profile__name {
+      font-family: var(--font-d);
+      font-size: clamp(2.25rem, 4vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.018em;
+      font-variation-settings: 'opsz' 40;
+      margin-bottom: 0.35rem;
+    }
+
+    /* Specialty */
+    .profile__specialty {
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--primary-text);
+      margin-bottom: 2rem;
+    }
+
+    /* Bio */
+    .profile__bio {
+      font-family: var(--font-d);
+      font-size: clamp(1rem, 1.4vw, 1.075rem);
+      line-height: 1.8;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 14;
+      color: var(--ink);
+      max-width: 54ch;
+      text-wrap: pretty;
+      margin-bottom: 2.5rem;
+    }
+
+    /* Plant guides list */
+    .profile__guides-label {
+      font-family: var(--font-s);
+      font-size: 0.688rem;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.875rem;
+    }
+    .profile__plant-list {
+      border-top: 1px solid var(--border);
+    }
+    .profile__plant-list li { display: block; }
+
+    .plant-item {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      padding: 0.7rem 0.5rem;
+      border-bottom: 1px solid var(--border);
+      border-radius: 4px;
+      color: inherit;
+      transition: background 140ms;
+    }
+    .plant-item:hover { background: var(--surface); }
+    .plant-item:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .plant-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 3px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .plant-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .plant-item__name {
+      font-family: var(--font-d);
+      font-size: 1.05rem;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 16;
+      display: block;
+      line-height: 1.2;
+    }
+    .plant-item__sci {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variation-settings: 'opsz' 12;
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    .plant-item__arrow {
+      margin-left: auto;
+      flex-shrink: 0;
+      font-size: 0.875rem;
+      color: var(--border);
+      transition: transform 220ms var(--ease), color 150ms;
+    }
+    .plant-item:hover .plant-item__arrow {
+      transform: translateX(5px);
+      color: var(--primary-text);
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: 2.25rem;
+    }
+    .footer__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer__brand {
+      font-family: var(--font-d);
+      font-size: 0.9375rem;
+      font-variation-settings: 'opsz' 14;
+    }
+    .footer__note {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────── */
+    @media (max-width: 800px) {
+      .author-profile {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      /* Photo always first visually on mobile */
+      .profile__photo {
+        grid-column: 1 !important;
+        grid-row: 1;
+        aspect-ratio: 3 / 2;
+        min-height: 280px;
+      }
+      .profile__content {
+        grid-column: 1 !important;
+        grid-row: 2;
+        justify-content: flex-start;
+      }
+      .profile__bio { max-width: 100%; }
+    }
+
+    @media (max-width: 480px) {
+      .profile__photo { aspect-ratio: 4 / 3; }
+    }
+
+    /* ── Reduced motion ─────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .author-profile.will-reveal,
+      .author-profile.will-reveal.revealed {
+        opacity: 1;
+        transform: none;
+        transition: none;
+      }
+      .profile__photo img { transition: none; }
+      .plant-item__arrow  { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" aria-label="Site navigation">
+    <div class="wrap">
+      <div class="nav__row">
+        <a href="../index.html" class="nav__logo">Secret Garden</a>
+        <ul class="nav__links" role="list">
+          <li><a href="../index.html#plants">The Collection</a></li>
+          <li><a href="index.html" aria-current="page">Botanists</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- Page header -->
+    <header class="page-header">
+      <div class="wrap">
+        <h1 class="page-header__title">The Botanists</h1>
+        <p class="page-header__sub">Three specialists who have spent careers inside these subjects. Each guide is written from field knowledge, not secondary research.</p>
+      </div>
+    </header>
+
+    <!-- Elena Marchetti -->
+    <section class="author-profile" id="elena-marchetti" aria-labelledby="elena-name">
+      <div class="profile__photo">
+        <img
+          src="../assets/images/author-elena-lg.jpg"
+          alt="Elena Marchetti, botanist specialising in tropical climbers"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div class="profile__content">
+        <h2 class="profile__name" id="elena-name">Elena Marchetti</h2>
+        <p class="profile__specialty">Tropical plants &amp; rare climbers</p>
+        <p class="profile__bio">Elena studied botany in Rome before spending fifteen years researching epiphytic species in the cloud forests of Costa Rica and Panama. She returned to Europe with a conviction she has held since: that most houseplants fail not from neglect, but from being grown as if their origins don't matter. Her guides begin there — with the habitat, the seasonal rhythm, the conditions the plant is trying to recreate. Elena lectures in tropical plant ecology at the Università degli Studi della Tuscia and writes from her home in the Lazio hills, where a collection of aroids shares the light with her desk.</p>
+        <p class="profile__guides-label">Plant guides</p>
+        <ul class="profile__plant-list" role="list">
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=monstera">
+              <div class="plant-thumb"><img src="../assets/images/monstera.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Monstera</span>
+                <span class="plant-item__sci">Monstera deliciosa</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=lavender">
+              <div class="plant-thumb"><img src="../assets/images/lavender.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Lavender</span>
+                <span class="plant-item__sci">Lavandula angustifolia</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=wisteria">
+              <div class="plant-thumb"><img src="../assets/images/wisteria.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Wisteria</span>
+                <span class="plant-item__sci">Wisteria sinensis</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=hydrangea">
+              <div class="plant-thumb"><img src="../assets/images/hydrangea.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Hydrangea</span>
+                <span class="plant-item__sci">Hydrangea macrophylla</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=fiddle-leaf-fig">
+              <div class="plant-thumb"><img src="../assets/images/fiddle-leaf-fig.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Fiddle Leaf Fig</span>
+                <span class="plant-item__sci">Ficus lyrata</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Thomas Greaves -->
+    <section class="author-profile author-profile--reverse" id="thomas-greaves" aria-labelledby="thomas-name">
+      <div class="profile__photo">
+        <img
+          src="../assets/images/author-thomas-lg.jpg"
+          alt="Thomas Greaves, horticulturalist and kitchen garden specialist"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div class="profile__content">
+        <h2 class="profile__name" id="thomas-name">Thomas Greaves</h2>
+        <p class="profile__specialty">Edibles, succulents &amp; orchids</p>
+        <p class="profile__bio">Thomas trained at Pershore College before spending a decade managing kitchen gardens on English country estates. He is a working grower first and a writer second, and his guides reflect that order: written from the perspective of someone who has killed the same plant a dozen times and learned precisely why. He specialises in edibles, succulents, and orchids — three categories that reward precision and punish assumption in roughly equal measure. Thomas tends a productive half-acre in Worcestershire and contributes regularly to the RHS journal.</p>
+        <p class="profile__guides-label">Plant guides</p>
+        <ul class="profile__plant-list" role="list">
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=snake-plant">
+              <div class="plant-thumb"><img src="../assets/images/snake-plant.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Snake Plant</span>
+                <span class="plant-item__sci">Dracaena trifasciata</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=tomato">
+              <div class="plant-thumb"><img src="../assets/images/tomato.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Tomato</span>
+                <span class="plant-item__sci">Solanum lycopersicum</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=sunflower">
+              <div class="plant-thumb"><img src="../assets/images/sunflower.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Sunflower</span>
+                <span class="plant-item__sci">Helianthus annuus</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=phalaenopsis-orchid">
+              <div class="plant-thumb"><img src="../assets/images/phalaenopsis-orchid.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Phalaenopsis Orchid</span>
+                <span class="plant-item__sci">Phalaenopsis spp.</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=aloe-vera">
+              <div class="plant-thumb"><img src="../assets/images/aloe-vera.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Aloe Vera</span>
+                <span class="plant-item__sci">Aloe barbadensis miller</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Suki Nakamura -->
+    <section class="author-profile" id="suki-nakamura" aria-labelledby="suki-name">
+      <div class="profile__photo">
+        <img
+          src="../assets/images/author-suki-lg.jpg"
+          alt="Suki Nakamura, herbalist and rose specialist"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
+      <div class="profile__content">
+        <h2 class="profile__name" id="suki-name">Suki Nakamura</h2>
+        <p class="profile__specialty">Herbs, roses &amp; easy-care plants</p>
+        <p class="profile__bio">Suki's approach is shaped by two years apprenticing in a medicinal herb garden outside Kyoto and a later season with a rose breeding programme in Grasse. She is drawn to the plants most people grow first and think they know well: the rose, the basil, the rosemary. Her guides are built on the conviction that these plants carry more complexity than most introductory advice suggests — and that understanding it makes the growing simpler, not harder. She is based in Edinburgh and teaches herb cultivation at the Royal Botanic Garden.</p>
+        <p class="profile__guides-label">Plant guides</p>
+        <ul class="profile__plant-list" role="list">
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=rose">
+              <div class="plant-thumb"><img src="../assets/images/rose.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Rose</span>
+                <span class="plant-item__sci">Rosa spp.</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=peace-lily">
+              <div class="plant-thumb"><img src="../assets/images/peace-lily.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Peace Lily</span>
+                <span class="plant-item__sci">Spathiphyllum wallisii</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=basil">
+              <div class="plant-thumb"><img src="../assets/images/basil.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Basil</span>
+                <span class="plant-item__sci">Ocimum basilicum</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=pothos">
+              <div class="plant-thumb"><img src="../assets/images/pothos.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Pothos</span>
+                <span class="plant-item__sci">Epipremnum aureum</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a class="plant-item" href="../plants/index.html?slug=rosemary">
+              <div class="plant-thumb"><img src="../assets/images/rosemary.jpg" alt="" loading="lazy"></div>
+              <span class="plant-item__text">
+                <span class="plant-item__name">Rosemary</span>
+                <span class="plant-item__sci">Salvia rosmarinus</span>
+              </span>
+              <span class="plant-item__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__row">
+        <span class="footer__brand">Secret Garden</span>
+        <span class="footer__note">A DatoCMS skills demonstration &middot; &copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── Scroll reveal ───────────────────────────────────────────── */
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const EASE = 'cubic-bezier(0.16,1,0.3,1)';
+    const profiles = document.querySelectorAll('.author-profile');
+
+    if (!reduced) {
+      /* Mark below-fold profiles for reveal; above-fold stay visible */
+      const primer = new IntersectionObserver((entries, primer) => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) entry.target.classList.add('will-reveal');
+          primer.unobserve(entry.target);
+        });
+        primer.disconnect();
+
+        /* Now watch all will-reveal profiles */
+        const revealer = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            el.style.transition = `opacity 0.7s ${EASE}, transform 0.7s ${EASE}`;
+            el.classList.add('revealed');
+            revealer.unobserve(el);
+          });
+        }, { threshold: 0.07, rootMargin: '0px 0px -36px 0px' });
+
+        profiles.forEach(p => {
+          if (p.classList.contains('will-reveal')) revealer.observe(p);
+        });
+      }, { threshold: 0 });
+
+      profiles.forEach(p => primer.observe(p));
+    }
+  </script>
+
+</body>
+</html>

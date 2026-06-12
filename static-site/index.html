@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Secret Garden — A Botanical Plant Encyclopedia</title>
+  <meta name="description" content="Detailed care guides for 15 plants, written by expert botanists. Built on DatoCMS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,opsz,wght@0,8..144,400..700;1,8..144,400..700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────────────────────── */
+    :root {
+      --bg:              oklch(1.000 0.000 0);
+      --surface:         oklch(0.970 0.008 261);
+      --ink:             oklch(0.18  0.020 261);
+      --muted:           oklch(0.50  0.010 261);
+      --border:          oklch(0.88  0.008 261);
+      --primary:         oklch(0.476 0.207 261.2); /* fill — white text */
+      --primary-text:    oklch(0.40  0.207 261.2); /* on white — AA */
+      --primary-dark:    oklch(0.34  0.207 261.2);
+
+      --tag-in-bg:       oklch(0.88 0.10 145);
+      --tag-in-ink:      oklch(0.22 0.08 145);
+      --tag-out-bg:      oklch(0.88 0.08  60);
+      --tag-out-ink:     oklch(0.28 0.09  60);
+      --tag-both-bg:     oklch(0.92 0.008 261);
+      --tag-both-ink:    oklch(0.30 0.015 261);
+
+      --font-d: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      --font-s: 'Barlow', system-ui, -apple-system, sans-serif;
+
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── Reset ──────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-s);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    img { display: block; width: 100%; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Utility ────────────────────────────────────────────────────────────── */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-inline: clamp(1.25rem, 5vw, 3rem);
+    }
+
+    /* ── Nav ────────────────────────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 100;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid transparent;
+      transition:
+        background 300ms var(--ease),
+        border-color 300ms var(--ease),
+        backdrop-filter 300ms var(--ease);
+    }
+    .nav.is-scrolled {
+      background: oklch(1.000 0.000 0 / 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border);
+    }
+    .nav__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav__logo {
+      font-family: var(--font-d);
+      font-size: 1.1rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: white;
+      transition: color 300ms var(--ease);
+    }
+    .nav.is-scrolled .nav__logo { color: var(--ink); }
+    .nav__links {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    .nav__links a {
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: oklch(1 0 0 / 0.82);
+      transition: color 200ms;
+    }
+    .nav__links a:hover { color: white; }
+    .nav.is-scrolled .nav__links a { color: var(--muted); }
+    .nav.is-scrolled .nav__links a:hover { color: var(--ink); }
+    :is(.nav__logo, .nav__links a):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ── Hero ───────────────────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100svh;
+      min-height: 600px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .hero__bg {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(to top,
+          oklch(0.06 0 0 / 0.84)  0%,
+          oklch(0.06 0 0 / 0.30) 50%,
+          oklch(0.06 0 0 / 0.08) 100%),
+        url('assets/images/lavender.jpg')
+        center / cover no-repeat;
+      transform: scale(1.06);
+      animation: bg-settle 14s var(--ease) forwards;
+    }
+    @keyframes bg-settle { to { transform: scale(1); } }
+
+    .hero__body {
+      position: relative;
+      z-index: 1;
+      padding-bottom: clamp(4.5rem, 9vw, 8rem);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: rise 0.9s 0.25s var(--ease) forwards;
+    }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+
+    .hero__title {
+      font-family: var(--font-d);
+      font-size: clamp(3.5rem, 8vw, 6rem);
+      font-weight: 400;
+      line-height: 0.94;
+      letter-spacing: -0.025em;
+      color: white;
+      font-variation-settings: 'opsz' 72;
+      text-wrap: balance;
+      margin-bottom: 1.25rem;
+    }
+    .hero__sub {
+      font-family: var(--font-s);
+      font-size: clamp(1rem, 1.5vw, 1.15rem);
+      font-weight: 300;
+      color: oklch(1 0 0 / 0.76);
+      max-width: 52ch;
+      line-height: 1.55;
+    }
+
+    .hero__scroll {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      translate: -50% 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding-bottom: 2rem;
+      font-size: 0.688rem;
+      font-family: var(--font-s);
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: oklch(1 0 0 / 0.45);
+      z-index: 1;
+      animation: scroll-hint 2.4s 1.8s ease-in-out infinite;
+    }
+    .hero__scroll::after {
+      content: '';
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(to bottom, oklch(1 0 0 / 0.4), transparent);
+    }
+    @keyframes scroll-hint {
+      0%, 100% { translate: -50%  0px; }
+      50%       { translate: -50%  7px; }
+    }
+
+    /* ── Featured plant ─────────────────────────────────────────────────────── */
+    .featured {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      background: var(--bg);
+    }
+    .featured__grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: clamp(3rem, 7vw, 6rem);
+      align-items: center;
+    }
+    .featured__frame {
+      position: relative;
+      overflow: hidden;
+      border-radius: 3px;
+    }
+    .featured__frame::before {
+      content: '';
+      display: block;
+      padding-top: 122%;
+    }
+    .featured__img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 700ms var(--ease);
+    }
+    .featured__frame:hover .featured__img { transform: scale(1.04); }
+
+    .featured__label {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+    .featured__name {
+      font-family: var(--font-d);
+      font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.018em;
+      font-variation-settings: 'opsz' 48;
+    }
+    .featured__sci {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(1.1rem, 2vw, 1.35rem);
+      font-weight: 400;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      font-variation-settings: 'opsz' 20;
+    }
+    .featured__fam {
+      font-family: var(--font-s);
+      font-size: 0.8125rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      margin-bottom: 1.75rem;
+    }
+    .care-facts { border-top: 1px solid var(--border); margin-bottom: 1.75rem; }
+    .care-fact {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 1rem;
+      align-items: baseline;
+      padding-block: 0.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .care-fact dt {
+      font-family: var(--font-s);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .care-fact dd {
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      color: var(--ink);
+    }
+    .featured__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45em;
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--primary-text);
+      transition: gap 200ms var(--ease), color 150ms;
+    }
+    .featured__link::after { content: '→'; }
+    .featured__link:hover { gap: 0.7em; color: var(--primary-dark); }
+    .featured__link:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ── Collection grid ────────────────────────────────────────────────────── */
+    .collection {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      background: var(--surface);
+    }
+    .collection__head {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+    .collection__title {
+      font-family: var(--font-d);
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      font-variation-settings: 'opsz' 48;
+    }
+    .collection__count {
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .plant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+      gap: 1.25rem;
+    }
+    .plant-card {
+      display: block;
+      background: var(--bg);
+      border-radius: 6px;
+      overflow: hidden;
+      color: inherit;
+      opacity: 0;
+      transform: translateY(22px);
+      box-shadow: 0 1px 3px oklch(0.18 0.020 261 / 0.06);
+    }
+    .plant-card.ready {
+      opacity: 1;
+      transform: none;
+    }
+    .plant-card.ready:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 28px oklch(0.18 0.020 261 / 0.10);
+    }
+    .plant-card:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .card-photo {
+      aspect-ratio: 3 / 4;
+      overflow: hidden;
+    }
+    .card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 550ms var(--ease);
+    }
+    .plant-card:hover .card-photo img { transform: scale(1.05); }
+    .card-body {
+      padding: 0.9rem 1rem 1.1rem;
+    }
+    .card-tags {
+      display: flex;
+      gap: 0.3rem;
+      margin-bottom: 0.5rem;
+    }
+    .tag {
+      display: inline-block;
+      font-family: var(--font-s);
+      font-size: 0.675rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 0.18em 0.55em;
+      border-radius: 100px;
+    }
+    .tag-in   { background: var(--tag-in-bg);   color: var(--tag-in-ink); }
+    .tag-out  { background: var(--tag-out-bg);  color: var(--tag-out-ink); }
+    .tag-both { background: var(--tag-both-bg); color: var(--tag-both-ink); }
+    .card-name {
+      font-family: var(--font-d);
+      font-size: 1.2rem;
+      font-weight: 400;
+      line-height: 1.2;
+      font-variation-settings: 'opsz' 20;
+      margin-bottom: 0.15rem;
+    }
+    .card-sci {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-variation-settings: 'opsz' 12;
+    }
+    .card-fam {
+      font-family: var(--font-s);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+    }
+
+    /* ── Authors ────────────────────────────────────────────────────────────── */
+    .authors {
+      padding-block: clamp(5rem, 10vw, 9rem);
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+    .authors__head {
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+    .authors__title {
+      font-family: var(--font-d);
+      font-size: clamp(2rem, 4.5vw, 3.5rem);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      font-variation-settings: 'opsz' 48;
+      margin-bottom: 0.5rem;
+    }
+    .authors__sub {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      color: var(--muted);
+      max-width: 56ch;
+    }
+    .authors__grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(2rem, 5vw, 4.5rem);
+    }
+    .author {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .author__avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .author__avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .author__name {
+      font-family: var(--font-d);
+      font-size: 1.2rem;
+      font-weight: 500;
+      display: block;
+      font-variation-settings: 'opsz' 18;
+      margin-bottom: 0.2rem;
+    }
+    .author__role {
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      color: var(--muted);
+      display: block;
+    }
+    .author__count {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: 2.25rem;
+    }
+    .footer__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer__brand {
+      font-family: var(--font-d);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 14;
+    }
+    .footer__note {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── Reduced motion ─────────────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .hero__bg   { animation: none; transform: none; }
+      .hero__body { animation: none; opacity: 1; transform: none; }
+      .hero__scroll { animation: none; }
+      .plant-card { opacity: 1; transform: none; }
+      .plant-card:hover .card-photo img,
+      .featured__frame:hover .featured__img { transform: none; }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .featured__grid { grid-template-columns: 1fr; }
+      .featured__frame::before { padding-top: 66%; }
+      .authors__grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px) {
+      .authors__grid { grid-template-columns: 1fr; }
+      .footer__note  { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="nav" aria-label="Site navigation">
+    <div class="wrap">
+      <div class="nav__row">
+        <a href="#" class="nav__logo">Secret Garden</a>
+        <ul class="nav__links" role="list">
+          <li><a href="#plants">The Collection</a></li>
+          <li><a href="authors/index.html">Botanists</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+
+    <!-- Hero -->
+    <section id="hero" class="hero" aria-label="Introduction">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="hero__body">
+          <h1 class="hero__title">Secret<br>Garden</h1>
+          <p class="hero__sub">Detailed care guides for 15 plants, written by expert botanists. A living reference built on DatoCMS.</p>
+        </div>
+      </div>
+      <div class="hero__scroll" aria-hidden="true">Scroll</div>
+    </section>
+
+    <!-- Featured plant: Monstera -->
+    <section class="featured" aria-label="Featured plant">
+      <div class="wrap">
+        <div class="featured__grid">
+
+          <div class="featured__frame">
+            <img
+              class="featured__img"
+              src="assets/images/monstera.jpg"
+              alt="Large Monstera deliciosa leaves — deeply lobed, emerald green with characteristic fenestrations"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+
+          <div>
+            <p class="featured__label">Featured Plant</p>
+            <h2 class="featured__name">Monstera</h2>
+            <p class="featured__sci">Monstera deliciosa</p>
+            <p class="featured__fam">Araceae</p>
+
+            <dl class="care-facts">
+              <div class="care-fact">
+                <dt>Light</dt>
+                <dd>Bright indirect — avoid direct sun</dd>
+              </div>
+              <div class="care-fact">
+                <dt>Water</dt>
+                <dd>Every 7–10 days; let top 5 cm dry</dd>
+              </div>
+              <div class="care-fact">
+                <dt>Setting</dt>
+                <dd>Indoors</dd>
+              </div>
+              <div class="care-fact">
+                <dt>Humidity</dt>
+                <dd>60–80% — mist or use a humidifier</dd>
+              </div>
+            </dl>
+
+            <a href="plants/index.html?slug=monstera" class="featured__link">Full care guide</a>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Plant grid -->
+    <section id="plants" class="collection" aria-label="All plants">
+      <div class="wrap">
+        <div class="collection__head">
+          <h2 class="collection__title">The Collection</h2>
+          <span class="collection__count">15 species</span>
+        </div>
+        <div class="plant-grid" id="plant-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- Authors -->
+    <section id="authors" class="authors" aria-label="Contributing botanists">
+      <div class="wrap">
+        <div class="authors__head">
+          <h2 class="authors__title">Contributing Experts</h2>
+          <p class="authors__sub">Each guide is written by a botanist who has spent years working with these species in the field and at home.</p>
+        </div>
+        <div class="authors__grid">
+          <div class="author">
+            <div class="author__avatar"><img src="assets/images/author-elena.jpg" alt="Elena Marchetti"></div>
+            <div>
+              <span class="author__name">Elena Marchetti</span>
+              <span class="author__role">Tropical plants &amp; rare climbers</span>
+              <span class="author__count">5 guides</span>
+            </div>
+          </div>
+          <div class="author">
+            <div class="author__avatar"><img src="assets/images/author-thomas.jpg" alt="Thomas Greaves"></div>
+            <div>
+              <span class="author__name">Thomas Greaves</span>
+              <span class="author__role">Edibles, succulents &amp; orchids</span>
+              <span class="author__count">5 guides</span>
+            </div>
+          </div>
+          <div class="author">
+            <div class="author__avatar"><img src="assets/images/author-suki.jpg" alt="Suki Nakamura"></div>
+            <div>
+              <span class="author__name">Suki Nakamura</span>
+              <span class="author__role">Herbs, roses &amp; easy-care plants</span>
+              <span class="author__count">5 guides</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:2.5rem;">
+          <a href="authors/index.html" class="featured__link">Full profiles</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__row">
+        <span class="footer__brand">Secret Garden</span>
+        <span class="footer__note">A DatoCMS skills demonstration &middot; &copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ── Plant data ─────────────────────────────────────────────── */
+    const plants = [
+      { slug:'monstera',          common:'Monstera',            sci:'Monstera deliciosa',       fam:'Araceae',        loc:'in',   photo:'photo-1614594975525-e45190c55d0b' },
+      { slug:'rose',              common:'Rose',                sci:'Rosa spp.',                fam:'Rosaceae',       loc:'out',  photo:'photo-1559563362-c667ba5f5480' },
+      { slug:'lavender',          common:'Lavender',            sci:'Lavandula angustifolia',   fam:'Lamiaceae',      loc:'out',  photo:'photo-1471086569966-db3eebc25a59' },
+      { slug:'snake-plant',       common:'Snake Plant',         sci:'Dracaena trifasciata',     fam:'Asparagaceae',   loc:'in',   photo:'photo-1620803366004-119b57f54cd6' },
+      { slug:'tomato',            common:'Tomato',              sci:'Solanum lycopersicum',     fam:'Solanaceae',     loc:'out',  photo:'photo-1592841200221-a6898f307baa' },
+      { slug:'peace-lily',        common:'Peace Lily',          sci:'Spathiphyllum wallisii',   fam:'Araceae',        loc:'in',   photo:'photo-1593691509543-c55fb32d8de5' },
+      { slug:'basil',             common:'Basil',               sci:'Ocimum basilicum',         fam:'Lamiaceae',      loc:'both', photo:'photo-1618375569909-3c8616cf7733' },
+      { slug:'sunflower',         common:'Sunflower',           sci:'Helianthus annuus',        fam:'Asteraceae',     loc:'out',  photo:'photo-1563305641-806e131a4262' },
+      { slug:'wisteria',          common:'Wisteria',            sci:'Wisteria sinensis',        fam:'Fabaceae',       loc:'out',  photo:'photo-1756037020642-54fe3858ad70' },
+      { slug:'pothos',            common:'Pothos',              sci:'Epipremnum aureum',        fam:'Araceae',        loc:'in',   photo:'photo-1632207691143-643e2a9a9361' },
+      { slug:'phalaenopsis-orchid', common:'Phalaenopsis Orchid', sci:'Phalaenopsis spp.',     fam:'Orchidaceae',    loc:'in',   photo:'photo-1560110193-6f9d35d3b65a' },
+      { slug:'hydrangea',         common:'Hydrangea',           sci:'Hydrangea macrophylla',    fam:'Hydrangeaceae',  loc:'out',  photo:'photo-1749891757829-b916bbc27c16' },
+      { slug:'aloe-vera',         common:'Aloe Vera',           sci:'Aloe barbadensis miller',  fam:'Asphodelaceae',  loc:'in',   photo:'photo-1596547609652-9cf5d8d76921' },
+      { slug:'rosemary',          common:'Rosemary',            sci:'Salvia rosmarinus',        fam:'Lamiaceae',      loc:'out',  photo:'photo-1515586000433-45406d8e6662' },
+      { slug:'fiddle-leaf-fig',   common:'Fiddle Leaf Fig',     sci:'Ficus lyrata',             fam:'Moraceae',       loc:'in',   photo:'photo-1545241047-6083a3684587' },
+    ];
+
+    const TAG = {
+      in:   { cls:'tag-in',   label:'Indoors' },
+      out:  { cls:'tag-out',  label:'Outdoors' },
+      both: { cls:'tag-both', label:'In & Out' },
+    };
+
+    const grid = document.getElementById('plant-grid');
+    plants.forEach((p, i) => {
+      const a = document.createElement('a');
+      a.className = 'plant-card';
+      a.href = `plants/index.html?slug=${p.slug}`;
+      a.setAttribute('role', 'listitem');
+      a.dataset.i = i;
+      a.innerHTML = `
+        <div class="card-photo">
+          <img src="assets/images/${p.slug}.jpg" alt="${p.common} plant" loading="lazy" decoding="async">
+        </div>
+        <div class="card-body">
+          <div class="card-tags"><span class="tag ${TAG[p.loc].cls}">${TAG[p.loc].label}</span></div>
+          <h3 class="card-name">${p.common}</h3>
+          <p class="card-sci">${p.sci}</p>
+          <p class="card-fam">${p.fam}</p>
+        </div>`;
+      grid.appendChild(a);
+    });
+
+    /* ── Scroll reveals ─────────────────────────────────────────── */
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const cards = document.querySelectorAll('.plant-card');
+
+    if (reduced) {
+      cards.forEach(c => c.classList.add('ready'));
+    } else {
+      const EASE = 'cubic-bezier(0.16,1,0.3,1)';
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+          if (!entry.isIntersecting) return;
+          const card = entry.target;
+          const delay = Math.min(+card.dataset.i * 38, 380);
+          card.style.transition =
+            `opacity 0.55s ${EASE} ${delay}ms, transform 0.55s ${EASE} ${delay}ms`;
+          card.classList.add('ready');
+          card.addEventListener('transitionend', e => {
+            if (e.propertyName !== 'opacity') return;
+            card.style.transition =
+              `transform 230ms ${EASE}, box-shadow 230ms ${EASE}`;
+          }, { once: true });
+          obs.unobserve(card);
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -32px 0px' });
+
+      cards.forEach(c => obs.observe(c));
+    }
+
+    /* ── Hover shadow (pure CSS can't see --ink reliably cross-browser) ─── */
+    /* Handled via transition set above */
+
+    /* ── Nav scroll state ───────────────────────────────────────── */
+    const nav = document.getElementById('nav');
+    const tick = () => nav.classList.toggle('is-scrolled', scrollY > 56);
+    addEventListener('scroll', tick, { passive: true });
+    tick();
+  </script>
+
+</body>
+</html>

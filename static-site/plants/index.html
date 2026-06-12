@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Care Guide — Secret Garden</title>
+  <meta name="description" content="Detailed care guide. A plant encyclopedia built on DatoCMS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,opsz,wght@0,8..144,400..700;1,8..144,400..700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+  <style>
+    /* ── Tokens ─────────────────────────────────────────────────────────────── */
+    :root {
+      --bg:           oklch(1.000 0.000 0);
+      --surface:      oklch(0.970 0.008 261);
+      --ink:          oklch(0.18  0.020 261);
+      --muted:        oklch(0.50  0.010 261);
+      --border:       oklch(0.88  0.008 261);
+      --primary:      oklch(0.476 0.207 261.2);
+      --primary-text: oklch(0.40  0.207 261.2);
+      --primary-dark: oklch(0.34  0.207 261.2);
+
+      --tag-in-bg:    oklch(0.88 0.10 145);
+      --tag-in-ink:   oklch(0.22 0.08 145);
+      --tag-out-bg:   oklch(0.88 0.08  60);
+      --tag-out-ink:  oklch(0.28 0.09  60);
+      --tag-both-bg:  oklch(0.92 0.008 261);
+      --tag-both-ink: oklch(0.30 0.015 261);
+
+      --font-d: 'EB Garamond', Georgia, 'Times New Roman', serif;
+      --font-s: 'Barlow', system-ui, -apple-system, sans-serif;
+      --ease:   cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* ── Reset ──────────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-s);
+      font-size: 1rem;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; }
+    a   { color: inherit; text-decoration: none; }
+
+    /* ── Utility ────────────────────────────────────────────────────────────── */
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-inline: clamp(1.25rem, 5vw, 3rem);
+    }
+    .reading {
+      max-width: 700px;
+      margin-inline: auto;
+    }
+
+    /* ── Nav ────────────────────────────────────────────────────────────────── */
+    .nav {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 100;
+      padding-block: 1.25rem;
+      border-bottom: 1px solid transparent;
+      transition: background 300ms var(--ease), border-color 300ms var(--ease),
+                  backdrop-filter 300ms var(--ease);
+    }
+    .nav.is-scrolled {
+      background: oklch(1.000 0.000 0 / 0.93);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: var(--border);
+    }
+    .nav__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav__logo {
+      font-family: var(--font-d);
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: white;
+      transition: color 300ms var(--ease);
+    }
+    .nav.is-scrolled .nav__logo { color: var(--ink); }
+    .nav__links {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+    .nav__links a {
+      font-size: 0.875rem;
+      color: oklch(1 0 0 / 0.82);
+      transition: color 200ms;
+    }
+    .nav__links a:hover { color: white; }
+    .nav.is-scrolled .nav__links a { color: var(--muted); }
+    .nav.is-scrolled .nav__links a:hover { color: var(--ink); }
+    :is(.nav__logo, .nav__links a):focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    /* ── Plant hero ─────────────────────────────────────────────────────────── */
+    .plant-hero {
+      position: relative;
+      height: 68vh;
+      min-height: 440px;
+      max-height: 700px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.04);
+      animation: hero-settle 10s var(--ease) forwards;
+    }
+    .hero-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top,
+        oklch(0.06 0 0 / 0.88) 0%,
+        oklch(0.06 0 0 / 0.40) 45%,
+        oklch(0.06 0 0 / 0.12) 100%);
+    }
+    @keyframes hero-settle { to { transform: scale(1); } }
+
+    .hero-back {
+      position: absolute;
+      top: calc(4.5rem + 1rem);
+      left: clamp(1.25rem, 5vw, 3rem);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      font-family: var(--font-s);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: oklch(1 0 0 / 0.75);
+      transition: color 200ms, gap 200ms var(--ease);
+    }
+    .hero-back::before { content: '←'; }
+    .hero-back:hover   { color: white; gap: 0.6em; }
+    .hero-back:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 3px;
+      border-radius: 2px;
+    }
+
+    .hero-content {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 2;
+      padding-inline: clamp(1.25rem, 5vw, 3rem);
+      padding-bottom: clamp(2.5rem, 5vw, 4rem);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: rise 0.75s 0.2s var(--ease) forwards;
+    }
+    @keyframes rise { to { opacity: 1; transform: none; } }
+
+    .hero-tags { display: flex; gap: 0.4rem; margin-bottom: 0.875rem; }
+    .tag {
+      display: inline-block;
+      font-family: var(--font-s);
+      font-size: 0.675rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 0.2em 0.6em;
+      border-radius: 100px;
+    }
+    .tag-in   { background: var(--tag-in-bg);   color: var(--tag-in-ink); }
+    .tag-out  { background: var(--tag-out-bg);  color: var(--tag-out-ink); }
+    .tag-both { background: var(--tag-both-bg); color: var(--tag-both-ink); }
+
+    .hero-name {
+      font-family: var(--font-d);
+      font-size: clamp(2.75rem, 6vw, 5rem);
+      font-weight: 400;
+      line-height: 0.96;
+      letter-spacing: -0.02em;
+      color: white;
+      font-variation-settings: 'opsz' 60;
+      margin-bottom: 0.5rem;
+      text-wrap: balance;
+    }
+    .hero-sci {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+      font-weight: 400;
+      color: oklch(1 0 0 / 0.72);
+      font-variation-settings: 'opsz' 18;
+    }
+
+    /* ── Body reading column ────────────────────────────────────────────────── */
+    .plant-body {
+      padding-block: clamp(4rem, 8vw, 7rem);
+    }
+
+    /* Description */
+    .desc-text {
+      font-family: var(--font-d);
+      font-size: clamp(1.1rem, 1.6vw, 1.2rem);
+      line-height: 1.78;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 14;
+      margin-bottom: 3rem;
+    }
+
+    /* Section labels */
+    .sec-label {
+      font-family: var(--font-s);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    /* Care table */
+    .care-table {
+      border-top: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    .care-row {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: 1rem;
+      align-items: baseline;
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .care-row dt {
+      font-family: var(--font-s);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .care-row dd {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Lifecycle callout */
+    .lifecycle-box {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      margin-bottom: 3rem;
+    }
+    .lifecycle-head {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--primary-text);
+      margin-bottom: 1.25rem;
+    }
+    .lifecycle-rows { display: flex; flex-direction: column; gap: 0; }
+    .lifecycle-row {
+      display: grid;
+      grid-template-columns: 9rem 1fr;
+      gap: 0.75rem;
+      align-items: baseline;
+      padding-block: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .lifecycle-row:first-of-type { border-top: 1px solid var(--border); }
+    .lifecycle-row dt {
+      font-family: var(--font-s);
+      font-size: 0.688rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .lifecycle-row dd {
+      font-family: var(--font-s);
+      font-size: 0.9rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    /* Seasonal note */
+    .seasonal-block {
+      margin-bottom: 3rem;
+    }
+    .seasonal-inner {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
+    .seasonal-badge {
+      flex-shrink: 0;
+      font-family: var(--font-s);
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25em 0.65em;
+      border-radius: 100px;
+      background: oklch(0.90 0.050 261.2);
+      color: oklch(0.28 0.090 261.2);
+      white-space: nowrap;
+      margin-top: 0.3rem;
+    }
+    .seasonal-text {
+      font-family: var(--font-d);
+      font-size: 1.075rem;
+      line-height: 1.65;
+      font-variation-settings: 'opsz' 14;
+    }
+
+    /* Special sections */
+    .specials-block { margin-bottom: 3rem; }
+    .special-box {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: clamp(1.5rem, 3vw, 2rem);
+      margin-top: 1rem;
+    }
+    .special-title {
+      font-family: var(--font-d);
+      font-size: 1.1rem;
+      font-weight: 500;
+      font-variation-settings: 'opsz' 16;
+      margin-bottom: 0.75rem;
+    }
+    .special-content {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+    .pruning-rows { display: flex; flex-direction: column; gap: 1rem; }
+    .pruning-row dt {
+      font-family: var(--font-s);
+      font-size: 0.688rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+    }
+    .pruning-row dd {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* Pests */
+    .pests-block { margin-bottom: 3rem; }
+    .pests-text {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      line-height: 1.65;
+    }
+
+    /* Expert tip */
+    .tip-block {
+      background: var(--surface);
+      border-radius: 6px;
+      padding: clamp(1.5rem, 3vw, 2.25rem);
+      margin-bottom: 3rem;
+    }
+    .tip-text {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: clamp(1.05rem, 1.5vw, 1.175rem);
+      line-height: 1.72;
+      font-variation-settings: 'opsz' 14;
+      margin-bottom: 0.875rem;
+    }
+    .tip-attribution {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .tip-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .tip-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .tip-byline {
+      font-family: var(--font-s);
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    /* Author credit */
+    .author-block {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+      margin-top: 0.5rem;
+    }
+    .author-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .author-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .author-info {}
+    .author-name {
+      font-family: var(--font-d);
+      font-size: 1.05rem;
+      font-weight: 500;
+      display: block;
+      font-variation-settings: 'opsz' 16;
+    }
+    .author-role {
+      font-family: var(--font-s);
+      font-size: 0.8125rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    /* Prev / Next navigation */
+    .plant-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: 2.5rem;
+    }
+    .plant-nav-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+    .nav-card {
+      display: block;
+      padding: 1.25rem 1.5rem;
+      background: var(--bg);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: border-color 200ms, box-shadow 200ms var(--ease);
+    }
+    .nav-card:hover {
+      border-color: oklch(0.78 0.020 261);
+      box-shadow: 0 4px 16px oklch(0.18 0.020 261 / 0.08);
+    }
+    .nav-card:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+      border-radius: 6px;
+    }
+    .nav-card--next { text-align: right; }
+    .nav-dir {
+      font-family: var(--font-s);
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+    .nav-card-name {
+      font-family: var(--font-d);
+      font-size: 1.15rem;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 18;
+    }
+    .nav-card-sci {
+      font-family: var(--font-d);
+      font-style: italic;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-variation-settings: 'opsz' 12;
+      margin-top: 0.15rem;
+      display: block;
+    }
+
+    /* ── Not-found state ────────────────────────────────────────────────────── */
+    .not-found {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 1rem;
+      padding: 4rem 1.25rem;
+    }
+    .not-found__title {
+      font-family: var(--font-d);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      font-variation-settings: 'opsz' 36;
+    }
+    .not-found__sub {
+      font-family: var(--font-s);
+      font-size: 0.9375rem;
+      color: var(--muted);
+    }
+    .not-found__link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4em;
+      font-family: var(--font-s);
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--primary-text);
+      margin-top: 0.5rem;
+      transition: gap 200ms var(--ease), color 150ms;
+    }
+    .not-found__link:hover { gap: 0.65em; color: var(--primary-dark); }
+    .not-found__link::before { content: '←'; }
+
+    /* ── Footer ─────────────────────────────────────────────────────────────── */
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: 2.25rem;
+    }
+    .footer__row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .footer__brand {
+      font-family: var(--font-d);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      font-variation-settings: 'opsz' 14;
+    }
+    .footer__note {
+      font-family: var(--font-s);
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ── Reduced motion ─────────────────────────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg    { animation: none; transform: none; }
+      .hero-content { animation: none; opacity: 1; transform: none; }
+    }
+
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    @media (max-width: 680px) {
+      .care-row     { grid-template-columns: 7rem 1fr; }
+      .lifecycle-row { grid-template-columns: 7rem 1fr; }
+      .plant-nav-row { grid-template-columns: 1fr; }
+      .nav-card--next { text-align: left; }
+      .reading { padding-inline: 0; }
+    }
+    @media (max-width: 400px) {
+      .care-row     { grid-template-columns: 1fr; gap: 0.2rem; }
+      .lifecycle-row { grid-template-columns: 1fr; gap: 0.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav" id="nav" aria-label="Site navigation">
+    <div class="wrap">
+      <div class="nav__row">
+        <a href="../index.html" class="nav__logo">Secret Garden</a>
+        <ul class="nav__links" role="list">
+          <li><a href="../#plants">The Collection</a></li>
+          <li><a href="../authors/index.html">Botanists</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- Filled by JS -->
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__row">
+        <span class="footer__brand">Secret Garden</span>
+        <span class="footer__note">A DatoCMS skills demonstration &middot; &copy; 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  /* ── Plant data ─────────────────────────────────────────────────────────── */
+  const PLANTS = [
+    {
+      slug:'monstera', common:'Monstera', sci:'Monstera deliciosa',
+      fam:'Araceae', loc:'in', photo:'photo-1614594975525-e45190c55d0b',
+      hardiness:'USDA zones 10–12 (outdoor); houseplant elsewhere',
+      desc:'The Monstera deliciosa, known as the Swiss cheese plant, is a striking tropical houseplant native to the rainforests of Central America. Its iconic split and fenestrated leaves make it one of the most recognisable indoor plants in the world.',
+      light:'Bright indirect light — avoid direct sun which scorches the leaves',
+      placement:'Large floor plant; needs space for spreading leaves and aerial roots',
+      water:'Moderate — water when top 5 cm of soil is dry (roughly every 7–10 days)',
+      soil:'Well-draining mix of potting soil, perlite, and orchid bark',
+      fert:'Monthly during spring and summer with balanced liquid fertilizer',
+      extra:[{f:'Humidity',v:'60–80% — mist leaves or use a humidifier in dry environments'},{f:'Support',v:'Moss pole or coir stake to encourage upright growth and larger leaf fenestration'}],
+      lifecycle:{kind:'propagation',method:'Stem cuttings with at least one node and one aerial root. Place in water or moist perlite until roots are 5–7 cm long, then pot into soil.',season:'Spring or summer',notes:'Use a clear glass for water propagation to monitor root growth. Pot on when roots are well established.'},
+      seasonal:{kind:'growth_rate',v:'Moderate to fast — can produce a new leaf every 4–6 weeks during the growing season'},
+      specials:[],
+      pests:'Spider mites (check undersides of leaves in dry air), mealybugs in leaf axils, root rot from overwatering.',
+      tip:'Wipe leaves with a damp cloth monthly to keep stomata clear and maintain that signature glossy look.',
+      author:'Elena Marchetti',authorRole:'Tropical plants & rare climbers',authorInit:'EM'
+    },
+    {
+      slug:'rose', common:'Rose', sci:'Rosa spp.',
+      fam:'Rosaceae', loc:'out', photo:'photo-1559563362-c667ba5f5480',
+      hardiness:'USDA zones 3–9 depending on variety',
+      desc:'Roses are among the most beloved flowering plants in the world, cultivated for thousands of years for their beauty and fragrance. With thousands of cultivars ranging from climbing ramblers to compact patio varieties, there is a rose for every garden.',
+      light:'Full sun — at least 6 hours per day for best flowering and disease resistance',
+      placement:'Borders, beds, walls, arches, and containers depending on variety',
+      water:'Regular — deeply once or twice per week; water at the base, never overhead',
+      soil:'Rich, moisture-retentive but well-drained; pH 6.0–6.5; mulch annually with compost',
+      fert:'Balanced rose fertilizer in early spring and after the first flush of bloom',
+      extra:[{f:'Pruning',v:'Cut back to outward-facing bud in early spring; remove dead, damaged, and crossing stems'}],
+      lifecycle:{kind:'sowing',seedTime:'Bare-root planting November–March; container roses can be planted year-round',outdoorTime:'Bare-root roses must go in while dormant; avoid planting in frozen ground',spacing:'60–120 cm depending on variety; ensure good airflow to reduce disease',depth:'Bud union at or just below soil level for most climates',notes:'Soak bare roots in water for 1–2 hours before planting.'},
+      seasonal:{kind:'blooming_season',v:'May–September for repeat-flowering varieties; once-blooming ramblers flower June–July only'},
+      specials:[{kind:'note',title:'Disease Prevention',content:'Blackspot, rust, and powdery mildew are the main fungal threats. Improve airflow by pruning to an open centre, avoid wetting foliage, and clear fallen leaves promptly. Apply a preventative fungicide spray in spring if problems recur annually.'}],
+      pests:'Aphids on young growth, blackspot, rust, powdery mildew, rose sawfly larvae.',
+      tip:'Mulch the base with a 7–10 cm layer of compost each spring — it retains moisture, feeds the soil, and prevents fungal spore splash from the ground.',
+      author:'Suki Nakamura',authorRole:'Herbs, roses & easy-care plants',authorInit:'SN'
+    },
+    {
+      slug:'lavender', common:'Lavender', sci:'Lavandula angustifolia',
+      fam:'Lamiaceae', loc:'out', photo:'photo-1471086569966-db3eebc25a59',
+      hardiness:'USDA zones 5–8 for English lavender; less hardy in wet, cold winters',
+      desc:'Lavender is a fragrant Mediterranean sub-shrub prized for its silvery foliage, violet flower spikes, and intensely aromatic oils. Drought-tolerant and pollinator-friendly, it is a cornerstone of cottage and Mediterranean-style gardens.',
+      light:'Full sun — needs a minimum of 6 hours; poor light leads to leggy growth and few flowers',
+      placement:'Borders, gravel gardens, path edges, herb beds, and containers',
+      water:'Drought-tolerant once established — water sparingly; overwatering is the most common cause of death',
+      soil:'Poor, well-drained, alkaline to neutral (pH 6.5–7.5); add grit to heavy soils',
+      fert:'Little or none — rich soil encourages leafy growth at the expense of flowers',
+      extra:[{f:'Pruning',v:'Light trim immediately after flowering; remove spent flower stalks and up to one-third of foliage, never cut into old wood'}],
+      lifecycle:{kind:'sowing',seedTime:'Sow indoors January–March at 18–21°C; germination is slow (14–28 days)',outdoorTime:'Plant out after last frost; autumn planting works in mild climates',spacing:'30–60 cm depending on variety',depth:'3–5 mm deep; seeds need light to germinate — do not cover deeply',notes:'Propagation from semi-ripe cuttings (July–August) is faster and gives true-to-type plants.'},
+      seasonal:{kind:'blooming_season',v:'June–August; cut for drying just as the first flowers open, before full bloom'},
+      specials:[],
+      pests:'Root rot in heavy or waterlogged soils; froghoppers (cuckoo spit); grey mould (Botrytis) in humid conditions.',
+      tip:'Never cut back into old, woody, grey stems — lavender cannot regenerate from bare wood. Always leave green foliage below your cut.',
+      author:'Elena Marchetti',authorRole:'Tropical plants & rare climbers',authorInit:'EM'
+    },
+    {
+      slug:'snake-plant', common:'Snake Plant', sci:'Dracaena trifasciata',
+      fam:'Asparagaceae', loc:'in', photo:'photo-1620803366004-119b57f54cd6',
+      hardiness:'USDA zones 9–11 (outdoor); houseplant elsewhere',
+      desc:'The snake plant is one of the most forgiving and architectural houseplants available. Its stiff, sword-like leaves with distinctive banding make it a favourite for modern and minimalist interiors.',
+      light:'Tolerates low light but grows best in bright indirect light; avoid harsh direct sun which fades variegation',
+      placement:'Tabletop, floor, or shelf; excellent for bedrooms and low-light corners',
+      water:'Very drought-tolerant — water every 2–6 weeks; allow soil to dry completely between waterings',
+      soil:'Very well-draining cactus or succulent mix; add extra perlite or coarse sand',
+      fert:'Sparingly — once in spring and once in summer with diluted balanced fertilizer',
+      extra:[{f:'Watering',v:'Reduce to monthly or less in winter — more snake plants die from overwatering than underwatering'},{f:'Temperature',v:'Tolerates 15–35°C; avoid cold draughts and temperatures below 10°C which cause scarring on the leaves'}],
+      lifecycle:{kind:'propagation',method:'Division at repotting: separate offsets (pups) from the base of the mother plant with a clean knife, each with its own root system. Leaf cuttings in water or soil also work but lose variegation.',season:'Spring or early summer',notes:'Let cut surfaces dry (callous) for 24–48 hours before potting to reduce rot risk.'},
+      seasonal:{kind:'growth_rate',v:'Slow — typically 4–6 new leaves per year; growth pauses almost completely in winter'},
+      specials:[],
+      pests:'Root rot from overwatering is by far the most common problem. Mealybugs occasionally in leaf crevices. Spider mites in very dry conditions.',
+      tip:'The leading cause of snake plant death is overwatering. When in doubt, wait another week — this plant tolerates drought far better than wet feet.',
+      author:'Thomas Greaves',authorRole:'Edibles, succulents & orchids',authorInit:'TG'
+    },
+    {
+      slug:'tomato', common:'Tomato', sci:'Solanum lycopersicum',
+      fam:'Solanaceae', loc:'out', photo:'photo-1592841200221-a6898f307baa',
+      hardiness:'Frost-tender annual; USDA zones 2–11 as summer crop',
+      desc:'The tomato is the world\'s most widely grown vegetable crop, valued for its culinary versatility and nutritional richness. From cherry varieties to beefsteak, it suits gardens of all sizes and thrives with attentive care.',
+      light:'Full sun — minimum 6–8 hours of direct sunlight per day',
+      placement:'Garden beds, raised beds, or large containers (min. 30 L)',
+      water:'Regular and consistent — 2–3 times per week; avoid wetting foliage to reduce blight risk',
+      soil:'Rich, well-drained, slightly acidic (pH 6.0–6.5); enrich with compost before planting',
+      fert:'Every 2 weeks with tomato-specific fertilizer once flowering begins',
+      extra:[{f:'Support',v:'Stake or cage required for most varieties — install at planting to avoid disturbing roots later'},{f:'Temperature',v:'18–25°C daytime; below 10°C stunts growth; above 35°C causes blossom drop'}],
+      lifecycle:{kind:'sowing',seedTime:'February–March indoors under grow lights or in a heated propagator at 20–24°C',outdoorTime:'After last frost when nighttime temperatures stay reliably above 10°C',spacing:'60–90 cm between plants, 1 m between rows',depth:'0.5 cm deep; bury seedlings up to first true leaves when transplanting to encourage root development',notes:'Harden off seedlings over 7–10 days before transplanting outdoors.'},
+      seasonal:{kind:'harvest_season',v:'July–October depending on variety; harvest when fully coloured and slightly soft to the touch'},
+      specials:[],
+      pests:'Aphids, whitefly, late blight (Phytophthora infestans), blossom end rot from irregular watering.',
+      tip:'Remove lateral shoots (suckers) that form in the crotch between stem and branch to concentrate energy into fruit on cordon varieties.',
+      author:'Thomas Greaves',authorRole:'Edibles, succulents & orchids',authorInit:'TG'
+    },
+    {
+      slug:'peace-lily', common:'Peace Lily', sci:'Spathiphyllum wallisii',
+      fam:'Araceae', loc:'in', photo:'photo-1593691509543-c55fb32d8de5',
+      hardiness:'USDA zones 11–12 (outdoor); houseplant elsewhere',
+      desc:'The peace lily is one of the most reliable and communicative houseplants, its glossy dark leaves drooping expressively when thirsty and recovering quickly after watering. Its elegant white spathes and tolerance for low light make it a staple of homes and offices worldwide.',
+      light:'Low to medium indirect light — one of the best plants for shadier rooms; more light encourages more frequent flowering',
+      placement:'Floor or tabletop; away from cold draughts, radiators, and direct sun',
+      water:'When the top 3–5 cm of soil are dry — roughly once a week; use room-temperature water as cold water causes leaf spotting',
+      soil:'Rich, well-draining potting mix; add perlite to improve drainage',
+      fert:'Monthly in spring and summer with balanced liquid fertilizer; stop in autumn and winter',
+      extra:[{f:'Humidity',v:'40–60% — benefits from occasional misting or a pebble tray; brown leaf tips indicate the air is too dry'},{f:'Repotting',v:'Every 2 years in spring, or when roots appear from drainage holes; choose a pot only slightly larger than the current one'}],
+      lifecycle:{kind:'propagation',method:'Division at repotting: separate the root ball into sections, each with several healthy leaves and a good root system. Pot each division individually into fresh compost.',season:'Spring',notes:'Keep divisions well-watered and in a warm, humid spot for 2–3 weeks while they establish. Some wilting initially is normal.'},
+      seasonal:{kind:'blooming_season',v:'Spring, with a possible secondary flush in autumn — better light encourages more frequent and larger flowers'},
+      specials:[],
+      pests:'Spider mites in dry air (check undersides of leaves), mealybugs in leaf sheaths, root rot from consistently wet compost.',
+      tip:'When the leaves droop dramatically, the plant is thirsty but not yet in distress — water thoroughly and it will recover within hours. This built-in signal makes peace lilies excellent for beginners.',
+      author:'Suki Nakamura',authorRole:'Herbs, roses & easy-care plants',authorInit:'SN'
+    },
+    {
+      slug:'basil', common:'Basil', sci:'Ocimum basilicum',
+      fam:'Lamiaceae', loc:'both', photo:'photo-1618375569909-3c8616cf7733',
+      hardiness:'Frost-tender annual; minimum 10°C; thrives at 20–30°C',
+      desc:'Basil is an aromatic annual herb native to tropical Asia, indispensable in Italian, Thai, and Mediterranean cuisines. Fast-growing and easy to cultivate on a sunny windowsill or in the garden, it rewards regular harvesting with a continuous flush of fragrant foliage.',
+      light:'Full sun — 6–8 hours per day; indoors, place on the sunniest windowsill or supplement with a grow light',
+      placement:'Kitchen windowsill, herb garden, raised bed, or container; pairs well near tomatoes',
+      water:'Regular — keep soil evenly moist but not waterlogged; wilting is a sign of thirst',
+      soil:'Rich, well-drained potting mix; pH 6.0–7.0',
+      fert:'Liquid feed every 2 weeks with balanced fertilizer once established',
+      extra:[{f:'Temperature',v:'Minimum 15°C for outdoor planting; temperatures below 10°C blacken leaves irreversibly'}],
+      lifecycle:{kind:'sowing',seedTime:'Sow indoors from April at 18–24°C; germination in 5–7 days',outdoorTime:'Transplant or direct-sow outdoors only after all frost risk has passed and soil is warm',spacing:'20–25 cm between plants',depth:'0.5 cm deep; seeds need warmth and light — do not cover too deeply',notes:'Supermarket basil pots are often multiple seedlings — separate and repot individually for a longer-lived plant.'},
+      seasonal:{kind:'harvest_season',v:'June–September outdoors; year-round on a sunny windowsill indoors'},
+      specials:[],
+      pests:'Aphids, downy mildew (grey fuzz on undersides of leaves in humid conditions), root rot from overwatering.',
+      tip:'Pinch off flower buds as soon as they appear — once basil bolts the leaves become bitter. Regular harvesting from the top delays bolting and keeps production going.',
+      author:'Suki Nakamura',authorRole:'Herbs, roses & easy-care plants',authorInit:'SN'
+    },
+    {
+      slug:'sunflower', common:'Sunflower', sci:'Helianthus annuus',
+      fam:'Asteraceae', loc:'out', photo:'photo-1563305641-806e131a4262',
+      hardiness:'Frost-tender annual; USDA zones 2–11 as summer crop',
+      desc:'The sunflower is one of the most cheerful and easily grown annual flowers, native to North America. Its towering stems and enormous golden flower heads are a staple of summer gardens, allotments, and cut flower displays. Modern cultivars range from dwarf patio types to giants exceeding 3 metres.',
+      light:'Full sun — the name is literal; minimum 6–8 hours of direct sunlight per day for best stem height and flower size',
+      placement:'Back of borders, kitchen garden, allotment, or large container; plant against a fence or wall for taller varieties',
+      water:'Moderate — water deeply once or twice a week; drought-tolerant once established but needs consistent moisture during bud formation',
+      soil:'Well-drained, moderately fertile; not too rich — excess nitrogen produces lush foliage at the expense of flowers',
+      fert:'Low-nitrogen, high-potassium feed (tomato fertilizer works well) once flower buds appear; avoid over-feeding',
+      extra:[{f:'Support',v:'Tall varieties need staking with bamboo canes — install while plants are still young to avoid disturbing the root system later'},{f:'Deadheading',v:'Remove spent flowers on branching varieties to encourage a second flush; leave seed heads on single-stem types for birds and self-seeding'}],
+      lifecycle:{kind:'sowing',seedTime:'Sow directly outdoors April–May once soil has warmed to at least 10°C; or start indoors in individual pots 2–3 weeks before last frost',outdoorTime:'Transplant or thin to final spacings after last frost — sunflowers dislike root disturbance, so sow in situ when possible',spacing:'30–60 cm for smaller varieties; 60–90 cm for giants',depth:'2.5 cm deep; sow 2–3 seeds per station and thin to the strongest seedling',notes:'Protect young seedlings from slugs and birds — both will target them eagerly.'},
+      seasonal:{kind:'blooming_season',v:'July–September; flowers open from the base of branching types upward, extending the display over several weeks'},
+      specials:[],
+      pests:'Slugs and snails on seedlings, birds eating seeds, powdery mildew on foliage in dry summers, downy mildew in cool wet conditions.',
+      tip:'Sow sunflowers in the ground rather than pots wherever possible — tap roots go deep and resent being moved. If starting indoors, use deep root-trainers and transplant before the roots circle.',
+      author:'Thomas Greaves',authorRole:'Edibles, succulents & orchids',authorInit:'TG'
+    },
+    {
+      slug:'wisteria', common:'Wisteria', sci:'Wisteria sinensis',
+      fam:'Fabaceae', loc:'out', photo:'photo-1756037020642-54fe3858ad70',
+      hardiness:'USDA zones 5–9',
+      desc:'Wisteria is one of the most spectacular flowering climbers, producing cascading racemes of violet flowers with an intoxicating fragrance in late spring. It is a vigorous, long-lived plant that requires firm structure and disciplined two-stage pruning to perform at its best.',
+      light:'Full sun to light partial shade — best flowering in a south- or west-facing aspect',
+      placement:'Sturdy pergola, large wall, or robust arch; requires serious structural support',
+      water:'Moderate — water regularly in the first 2–3 years; drought-tolerant once established',
+      soil:'Fertile, moist but well-drained; not too rich — excess nitrogen promotes leaves over flowers',
+      fert:'Low-nitrogen fertilizer (high potassium) in late spring to encourage flower bud formation',
+      extra:[{f:'Support',v:'Requires a sturdy pergola, wall wires, or similar structure capable of bearing significant weight — mature plants are very heavy'}],
+      lifecycle:{kind:'propagation',method:'Hardwood cuttings taken in winter from pencil-thick stems, 30 cm long. Layer in summer by pegging a long stem to the ground until rooted.',season:'Winter for cuttings; summer for layering',notes:'Buy grafted or named cultivars — they flower in 2–3 years. Seed-grown plants can take 10–15 years to first bloom.'},
+      seasonal:{kind:'blooming_season',v:'April–May for the main flush; W. sinensis sometimes produces a secondary flush in August'},
+      specials:[{kind:'pruning',title:'Pruning Schedule',summer:'In July–August, cut all new whippy shoots back to 5–6 leaves from their base. This redirects energy into flower bud formation and keeps growth manageable.',winter:'In January–February, cut those same shoots back further to just 2–3 buds. This tight pruning creates the short flowering spurs that produce the bloom clusters.'}],
+      pests:'Aphids on young growth in spring, scale insects on older stems, occasional honey fungus in poorly drained soils.',
+      tip:'Patience is essential — young plants often fail to flower for 3–5 years. If an established plant refuses to flower, try root pruning: push a spade in a circle around the plant to stress it into blooming.',
+      author:'Elena Marchetti',authorRole:'Tropical plants & rare climbers',authorInit:'EM'
+    },
+    {
+      slug:'pothos', common:'Pothos', sci:'Epipremnum aureum',
+      fam:'Araceae', loc:'in', photo:'photo-1632207691143-643e2a9a9361',
+      hardiness:'USDA zones 10–12 (outdoor); houseplant elsewhere',
+      desc:'Pothos is one of the most popular and adaptable houseplants in the world, valued for its trailing heart-shaped leaves, tolerance of neglect, and ability to thrive in a wide range of conditions. Its variegated golden-green or marble foliage makes it ideal for shelves, hanging baskets, or trained up a moss pole.',
+      light:'Adaptable — tolerates low light, but variegation is most vivid in bright indirect light; direct sun scorches leaves',
+      placement:'Shelf, hanging basket, or high surface where trails can cascade; or trained upward on a pole for larger leaves',
+      water:'When the top 2–3 cm of soil are dry — roughly every 7–10 days; yellowing leaves indicate overwatering, brown crispy tips indicate underwatering',
+      soil:'Standard well-draining potting mix; add perlite for extra drainage',
+      fert:'Monthly in spring and summer with balanced liquid fertilizer; none in winter',
+      extra:[{f:'Humidity',v:'50–70% ideal, but tolerates average home humidity well; occasional misting appreciated in centrally-heated rooms'},{f:'Toxicity',v:'Toxic to cats and dogs — keep out of reach of pets; wash hands after handling as sap can irritate skin'}],
+      lifecycle:{kind:'propagation',method:'Stem cuttings: cut just below a node, remove the lowest leaf, and place in water until roots are 3–5 cm long, then pot into soil. Alternatively root directly in moist perlite or potting mix.',season:'Spring or summer, though cuttings root year-round in warm conditions',notes:'Change the water weekly to prevent bacterial build-up. Pot on when roots are well established — waiting too long makes the transition to soil harder.'},
+      seasonal:{kind:'growth_rate',v:'Fast — can grow 30–60 cm per month in ideal conditions during summer; growth slows considerably in winter'},
+      specials:[],
+      pests:'Mealybugs in leaf axils and stem joints, spider mites in dry conditions, root rot from consistently wet soil.',
+      tip:'Trim long trails regularly to keep the plant bushy — cuttings from trimming root effortlessly in water, making pothos one of the easiest plants to propagate and share.',
+      author:'Suki Nakamura',authorRole:'Herbs, roses & easy-care plants',authorInit:'SN'
+    },
+    {
+      slug:'phalaenopsis-orchid', common:'Phalaenopsis Orchid', sci:'Phalaenopsis spp.',
+      fam:'Orchidaceae', loc:'in', photo:'photo-1560110193-6f9d35d3b65a',
+      hardiness:'USDA zones 10–12 (outdoor); houseplant elsewhere',
+      desc:'The Phalaenopsis, or moth orchid, is the most popular houseplant orchid worldwide, prized for its elegant arching flower spikes and blooms that last for months. Native to tropical Asia and Australia, it adapts well to home environments and will rebloom reliably with the right conditions.',
+      light:'Bright indirect light — an east-facing windowsill is ideal; avoid direct midday sun which burns the fleshy leaves',
+      placement:'Windowsill, shelf, or tabletop; do not place over radiators or in cold draughts',
+      water:'Weekly soaking method: submerge the pot in water for 15 minutes, drain completely, never leave standing in water',
+      soil:'Specialist orchid bark mix (medium grade); never use standard potting compost',
+      fert:'Orchid fertilizer at half strength every second watering during the growing season; stop when in bloom',
+      extra:[{f:'Humidity',v:'50–70% — place on a tray of damp pebbles or use a humidifier; misting can cause fungal spots on flowers'},{f:'Temperature',v:'18–28°C daytime; a 5–10°C night drop in autumn triggers the formation of new flower spikes'}],
+      lifecycle:{kind:'propagation',method:'Keikis (baby plants) sometimes form on the flower spike. Once the keiki has 3–4 leaves and roots at least 5 cm long, cut from the spike and pot separately.',season:'Any season — keikis appear when the plant is ready',notes:'Use a small pot with fresh orchid bark. Do not bury the roots — let some sit on the surface. Keep humidity high for the first few weeks.'},
+      seasonal:{kind:'blooming_season',v:'Winter to spring, lasting 2–4 months; a single spike typically carries 10–20 blooms'},
+      specials:[{kind:'note',title:'Re-blooming',content:'After the last flower drops, cut the spent spike back to just above the second or third node. A new branch may develop and produce a second flush. If the spike turns completely brown, cut it to the base. To trigger a new spike, move the plant to a cooler spot (around 16°C) for 4–6 weeks in autumn.'}],
+      pests:'Mealybugs in leaf axils and root zone, scale insects on older leaves, root rot from overwatering or poor drainage.',
+      tip:'After watering, tilt the pot to drain any water pooled in the crown of the leaves — standing water there rots the growing point and can kill the plant within days.',
+      author:'Thomas Greaves',authorRole:'Edibles, succulents & orchids',authorInit:'TG'
+    },
+    {
+      slug:'hydrangea', common:'Hydrangea', sci:'Hydrangea macrophylla',
+      fam:'Hydrangeaceae', loc:'out', photo:'photo-1749891757829-b916bbc27c16',
+      hardiness:'USDA zones 5–9; flower buds are frost-sensitive — shelter from late frosts',
+      desc:'Hydrangea macrophylla, the bigleaf or mophead hydrangea, is one of the most spectacular flowering shrubs for gardens and large containers, producing enormous domed flower heads in shades from white to pink, red, and blue. Flower colour is famously pH-dependent in most varieties, with acid soils producing blue and alkaline soils producing pink.',
+      light:'Partial shade to morning sun with afternoon shade — too much direct sun wilts the large leaves and fades the flowers',
+      placement:'Sheltered border, shaded courtyard, woodland edge, or large pot (min. 40 L)',
+      water:'Generous — deeply 2–3 times per week; wilting in heat is common and dramatic but usually temporary; consistent moisture is key',
+      soil:'Rich, moisture-retentive, well-drained; pH 4.5–5.5 for blue flowers, pH 6.0–7.0 for pink; add ericaceous compost for blue',
+      fert:'Balanced fertilizer in spring; high-potassium feed in summer once buds form; avoid high nitrogen which promotes leaves over flowers',
+      extra:[{f:'Colour',v:'Add aluminium sulphate to acidify soil for blue; add ground limestone to alkaline for pink. White varieties do not change colour.'},{f:'Winter care',v:'Leave spent flower heads on the plant over winter — they protect the buds below from frost. Cut back only in spring.'}],
+      lifecycle:{kind:'propagation',method:'Softwood cuttings in May–June: take 10 cm tip cuttings, remove lower leaves, dip in rooting hormone, insert into gritty compost. Cover with a plastic bag and keep at 18°C.',season:'May–June for softwood; August for semi-ripe cuttings',notes:'Mist daily to maintain humidity. Rooting takes 4–6 weeks. Pot on individually once cuttings resist a gentle tug.'},
+      seasonal:{kind:'blooming_season',v:'June–September; the flower heads age gradually from fresh colour to antique parchment tones, which are equally decorative dried'},
+      specials:[{kind:'pruning',title:'Pruning Schedule',summer:'Deadhead spent blooms in late summer by cutting back to the first pair of healthy buds below the old flower head.',winter:'In early spring, remove only dead, weak, or crossing stems. H. macrophylla flowers on old wood — hard pruning removes next year\'s buds entirely. Renovate over 3 years by removing one-third of oldest stems annually.'}],
+      pests:'Vine weevil larvae in containers, hydrangea scale on stems, powdery mildew in dry summers, grey mould (Botrytis) in wet autumns.',
+      tip:'If your hydrangea wilts dramatically in afternoon heat but recovers overnight, it is not dying — move it to a shadier spot. True water stress (wilting that does not recover by morning) is the signal to water immediately.',
+      author:'Elena Marchetti',authorRole:'Tropical plants & rare climbers',authorInit:'EM'
+    },
+    {
+      slug:'aloe-vera', common:'Aloe Vera', sci:'Aloe barbadensis miller',
+      fam:'Asphodelaceae', loc:'in', photo:'photo-1596547609652-9cf5d8d76921',
+      hardiness:'USDA zones 9–11 (outdoor); houseplant elsewhere — frost kills it quickly',
+      desc:'Aloe vera is a succulent perennial native to the Arabian Peninsula and naturalised throughout the tropics, cultivated for thousands of years for the soothing gel inside its fleshy leaves. It is one of the most useful houseplants to keep, combining striking architectural form with genuine first-aid properties for minor burns and skin irritation.',
+      light:'Bright direct or indirect light — a south- or west-facing windowsill is ideal; inadequate light causes the leaves to droop and become pale',
+      placement:'Sunny windowsill, conservatory, or outdoor terrace in frost-free climates; avoid draughts',
+      water:'Very drought-tolerant — water deeply every 2–4 weeks and allow soil to dry completely between waterings; water even less in winter',
+      soil:'Specialist cactus and succulent compost; add extra perlite or coarse grit for maximum drainage',
+      fert:'Once in spring only with a diluted cactus fertilizer; over-feeding causes soft, vulnerable growth',
+      extra:[{f:'Drainage',v:'Must have drainage holes — sitting in water for more than a few hours causes root rot, which is the primary cause of aloe death indoors'},{f:'Repotting',v:'Repot every 2–3 years or when pups crowd the pot; terracotta pots are ideal as they allow the soil to dry faster between waterings'}],
+      lifecycle:{kind:'propagation',method:'Offsets (pups): remove the entire plant from the pot, gently separate pups that have their own roots, allow cut surfaces to callous for 24 hours, then pot into dry cactus compost. Water lightly after one week.',season:'Spring or summer',notes:'Do not water the newly potted pup for the first week — this encourages the roots to search for moisture rather than sitting in wet soil.'},
+      seasonal:{kind:'growth_rate',v:'Slow to moderate — produces a new leaf roughly every 4–6 weeks in summer; almost no growth in winter'},
+      specials:[{kind:'note',title:'Harvesting the Gel',content:'To harvest the soothing gel, cut the outermost (oldest) leaves at the base with a clean knife. Slice the leaf open lengthways and scoop out the clear gel. Use immediately for burns, sunburn, or minor skin irritation. The yellowish latex just under the skin (aloin) is a laxative — rinse the leaf or avoid this layer entirely.'}],
+      pests:'Root rot from overwatering is by far the most common problem. Scale insects and mealybugs occasionally on leaves and between leaf joints.',
+      tip:'Brown, mushy leaf tips mean overwatering. Brown, dry, shrivelled tips mean underwatering. The whole leaf going yellow and translucent is the first sign of root rot — act immediately by removing from the pot, trimming rotten roots, and repotting into fresh dry compost.',
+      author:'Thomas Greaves',authorRole:'Edibles, succulents & orchids',authorInit:'TG'
+    },
+    {
+      slug:'rosemary', common:'Rosemary', sci:'Salvia rosmarinus',
+      fam:'Lamiaceae', loc:'out', photo:'photo-1515586000433-45406d8e6662',
+      hardiness:'USDA zones 7–10; most varieties hardy to around -10°C; protect in pots during severe frosts',
+      desc:'Rosemary is an aromatic, woody Mediterranean herb whose needle-like leaves are intensely fragrant and indispensable in European cooking. Hardy, drought-tolerant, and long-lived, it doubles as an ornamental shrub with delicate blue to violet flowers that attract bees from late winter onwards.',
+      light:'Full sun — at least 6–8 hours per day; in shade it becomes leggy and the aromatic oil content drops significantly',
+      placement:'Herb garden, gravel border, raised bed, Mediterranean-style planting, or large container',
+      water:'Drought-tolerant once established — water sparingly; overwatering and waterlogged roots are the most common causes of failure',
+      soil:'Poor to moderately fertile, very well-drained, slightly alkaline (pH 6.0–8.0); add grit or coarse sand to heavy soils',
+      fert:'Minimal — a light top-dressing of balanced granular fertilizer in spring; too much nitrogen reduces aromatic oil intensity',
+      extra:[{f:'Drainage',v:'The single most critical factor — rosemary thrives in conditions that would kill most plants; a raised bed or slope is ideal in heavy clay areas'},{f:'Pruning',v:'Trim after flowering to maintain a compact shape; never cut into old bare wood as rosemary does not regenerate from it'}],
+      lifecycle:{kind:'sowing',seedTime:'Sow indoors February–April at 18–21°C; germination slow and unreliable (14–28 days). Cuttings are far more reliable.',outdoorTime:'Plant out after last frost in spring or in early autumn in mild climates',spacing:'45–60 cm between plants',depth:'3–5 mm for seeds; plant container-grown plants at the same depth as in the pot',notes:'Semi-ripe cuttings in July–August root reliably and give plants identical to the parent. Take 7–10 cm tip cuttings, strip lower leaves, and insert into gritty compost.'},
+      seasonal:{kind:'blooming_season',v:'February–May (and sometimes again in autumn); the early flowers are a valuable nectar source for bees emerging from winter'},
+      specials:[],
+      pests:'Root rot in wet or heavy soils, rosemary beetle (metallic green/purple; strip leaves and flowers), powdery mildew in humid conditions.',
+      tip:'Harvest rosemary regularly throughout the year — frequent cutting encourages dense bushy growth. Harvest in the morning after dew has dried, when the aromatic oils are at their most concentrated.',
+      author:'Suki Nakamura',authorRole:'Herbs, roses & easy-care plants',authorInit:'SN'
+    },
+    {
+      slug:'fiddle-leaf-fig', common:'Fiddle Leaf Fig', sci:'Ficus lyrata',
+      fam:'Moraceae', loc:'in', photo:'photo-1545241047-6083a3684587',
+      hardiness:'USDA zones 10–12 (outdoor); houseplant elsewhere',
+      desc:'The fiddle leaf fig is a bold, sculptural houseplant from the tropical rainforests of West Africa, famous for its enormous violin-shaped leaves. Demanding but rewarding, it has become an icon of contemporary interior design.',
+      light:'Bright indirect light — an east- or west-facing window is ideal; rotate 90° every month for even growth',
+      placement:'Large floor plant; a statement specimen for bright living rooms and lobbies',
+      water:'When the top 3–5 cm are dry — roughly every 7–10 days; reduce in winter; brown leaf edges signal inconsistent watering',
+      soil:'Well-draining indoor potting mix with added perlite; good drainage is essential',
+      fert:'Monthly in spring and summer with a balanced liquid or specialist Ficus fertilizer',
+      extra:[{f:'Humidity',v:'30–65% — tolerates average home humidity but appreciates occasional misting; avoid placing near heating vents'},{f:'Repotting',v:'Every 2 years in spring into a pot 5 cm larger; use fresh well-draining compost to refresh nutrients and aeration'}],
+      lifecycle:{kind:'propagation',method:'Stem cuttings: take a cutting below a leaf node, allow the white sap to dry for 1 hour, then place in water or moist soil. Air layering is more reliable for large branches.',season:'Spring or summer',notes:'Wear gloves — the white latex sap irritates skin. Maintain high humidity around cuttings with a plastic bag or propagator lid until roots form.'},
+      seasonal:{kind:'growth_rate',v:'Moderate — 30–60 cm per year in good conditions; growth slows significantly in winter and in lower light'},
+      specials:[],
+      pests:'Spider mites (especially in dry centrally-heated rooms), scale insects on undersides of leaves and stems, root rot from overwatering.',
+      tip:'Never move a settled fiddle leaf fig — it hates change. Find its ideal spot and leave it there. Position changes, draughts, and sudden temperature shifts are the main causes of dramatic leaf drop.',
+      author:'Elena Marchetti',authorRole:'Tropical plants & rare climbers',authorInit:'EM'
+    },
+  ];
+
+  /* ── Helpers ─────────────────────────────────────────────────── */
+  const TAG = {
+    in:   {cls:'tag-in',  label:'Indoors'},
+    out:  {cls:'tag-out', label:'Outdoors'},
+    both: {cls:'tag-both',label:'In & Out'},
+  };
+  const AUTHOR_PHOTO = {
+    'Elena Marchetti': 'author-elena',
+    'Thomas Greaves':  'author-thomas',
+    'Suki Nakamura':   'author-suki',
+  };
+
+  const SEASONAL_LABEL = {
+    growth_rate:    'Growth Rate',
+    blooming_season:'Blooming Season',
+    harvest_season: 'Harvest Season',
+  };
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+  /* ── Routing ─────────────────────────────────────────────────── */
+  const slug = new URLSearchParams(location.search).get('slug') || 'monstera';
+  const idx  = PLANTS.findIndex(p => p.slug === slug);
+  const main = document.getElementById('main');
+
+  if (idx === -1) {
+    renderNotFound();
+  } else {
+    const p    = PLANTS[idx];
+    const prev = PLANTS[(idx - 1 + PLANTS.length) % PLANTS.length];
+    const next = PLANTS[(idx + 1) % PLANTS.length];
+    document.title = `${p.common} — Secret Garden`;
+    document.querySelector('meta[name="description"]')
+      .setAttribute('content', `Complete care guide for ${p.common} (${p.sci}). Secret Garden.`);
+    renderPlant(p, prev, next);
+  }
+
+  /* ── Render ──────────────────────────────────────────────────── */
+  function renderPlant(p, prev, next) {
+    const tag = TAG[p.loc];
+    main.innerHTML = `
+      <header class="plant-hero" aria-label="${esc(p.common)} care guide">
+        <div class="hero-bg" style="background-image:url('../assets/images/${p.slug}.jpg')" aria-hidden="true"></div>
+        <a href="../index.html" class="hero-back">All plants</a>
+        <div class="hero-content">
+          <div class="hero-tags">
+            <span class="tag ${tag.cls}">${tag.label}</span>
+          </div>
+          <h1 class="hero-name">${esc(p.common)}</h1>
+          <p class="hero-sci">${esc(p.sci)}</p>
+        </div>
+      </header>
+
+      <div class="plant-body wrap">
+        <div class="reading">
+
+          <p class="desc-text">${esc(p.desc)}</p>
+
+          <p class="sec-label">Care requirements</p>
+          <dl class="care-table">${renderCareRows(p)}</dl>
+
+          ${renderLifecycle(p.lifecycle)}
+          ${renderSeasonal(p.seasonal)}
+          ${p.specials.length ? renderSpecials(p.specials) : ''}
+          ${renderPests(p.pests)}
+          ${renderTip(p)}
+          ${renderAuthor(p)}
+
+        </div>
+      </div>
+
+      ${renderPrevNext(prev, next)}
+    `;
+  }
+
+  function renderCareRows(p) {
+    const rows = [
+      ['Location',       TAG[p.loc].label],
+      ['Light',          p.light],
+      ['Placement',      p.placement],
+      ['Watering',       p.water],
+      ['Soil',           p.soil],
+      ['Fertilization',  p.fert],
+      ['Hardiness',      p.hardiness],
+      ...p.extra.map(e => [e.f, e.v]),
+    ];
+    return rows.map(([dt, dd]) =>
+      `<div class="care-row"><dt>${esc(dt)}</dt><dd>${esc(dd)}</dd></div>`
+    ).join('');
+  }
+
+  function renderLifecycle(lc) {
+    if (lc.kind === 'propagation') {
+      return `<div class="lifecycle-box">
+        <p class="lifecycle-head">Propagation</p>
+        <dl class="lifecycle-rows">
+          <div class="lifecycle-row"><dt>Method</dt><dd>${esc(lc.method)}</dd></div>
+          <div class="lifecycle-row"><dt>Best Season</dt><dd>${esc(lc.season)}</dd></div>
+          <div class="lifecycle-row"><dt>Setup Notes</dt><dd>${esc(lc.notes)}</dd></div>
+        </dl>
+      </div>`;
+    }
+    return `<div class="lifecycle-box">
+      <p class="lifecycle-head">Sowing Guide</p>
+      <dl class="lifecycle-rows">
+        <div class="lifecycle-row"><dt>Seed Sowing</dt><dd>${esc(lc.seedTime)}</dd></div>
+        <div class="lifecycle-row"><dt>Outdoors</dt><dd>${esc(lc.outdoorTime)}</dd></div>
+        <div class="lifecycle-row"><dt>Spacing</dt><dd>${esc(lc.spacing)}</dd></div>
+        <div class="lifecycle-row"><dt>Depth</dt><dd>${esc(lc.depth)}</dd></div>
+        <div class="lifecycle-row"><dt>Notes</dt><dd>${esc(lc.notes)}</dd></div>
+      </dl>
+    </div>`;
+  }
+
+  function renderSeasonal(s) {
+    const label = SEASONAL_LABEL[s.kind] || s.kind;
+    return `<div class="seasonal-block">
+      <p class="sec-label">Seasonal</p>
+      <div class="seasonal-inner">
+        <span class="seasonal-badge">${esc(label)}</span>
+        <p class="seasonal-text">${esc(s.v)}</p>
+      </div>
+    </div>`;
+  }
+
+  function renderSpecials(specials) {
+    const items = specials.map(s => {
+      if (s.kind === 'pruning') {
+        return `<div class="special-box">
+          <h2 class="special-title">${esc(s.title)}</h2>
+          <dl class="pruning-rows">
+            <div class="pruning-row"><dt>Summer</dt><dd>${esc(s.summer)}</dd></div>
+            <div class="pruning-row"><dt>Winter</dt><dd>${esc(s.winter)}</dd></div>
+          </dl>
+        </div>`;
+      }
+      return `<div class="special-box">
+        <h2 class="special-title">${esc(s.title)}</h2>
+        <p class="special-content">${esc(s.content)}</p>
+      </div>`;
+    }).join('');
+    return `<div class="specials-block"><p class="sec-label">Additional notes</p>${items}</div>`;
+  }
+
+  function renderPests(pests) {
+    return `<div class="pests-block">
+      <p class="sec-label">Pests &amp; Diseases</p>
+      <p class="pests-text">${esc(pests)}</p>
+    </div>`;
+  }
+
+  function renderTip(p) {
+    const photo = AUTHOR_PHOTO[p.author];
+    return `<div class="tip-block">
+      <p class="tip-text">${esc(p.tip)}</p>
+      <div class="tip-attribution">
+        <div class="tip-avatar"><img src="../assets/images/${photo}.jpg" alt="${esc(p.author)}"></div>
+        <span class="tip-byline">Expert tip by ${esc(p.author)}</span>
+      </div>
+    </div>`;
+  }
+
+  function renderAuthor(p) {
+    const photo = AUTHOR_PHOTO[p.author];
+    return `<div class="author-block">
+      <div class="author-avatar"><img src="../assets/images/${photo}.jpg" alt="${esc(p.author)}"></div>
+      <div class="author-info">
+        <span class="author-name">${esc(p.author)}</span>
+        <span class="author-role">${esc(p.authorRole)}</span>
+      </div>
+    </div>`;
+  }
+
+  function renderPrevNext(prev, next) {
+    return `<nav class="plant-nav" aria-label="Other plant guides">
+      <div class="wrap">
+        <div class="plant-nav-row">
+          <a href="?slug=${prev.slug}" class="nav-card">
+            <span class="nav-dir">← Previous</span>
+            <span class="nav-card-name">${esc(prev.common)}</span>
+            <span class="nav-card-sci">${esc(prev.sci)}</span>
+          </a>
+          <a href="?slug=${next.slug}" class="nav-card nav-card--next">
+            <span class="nav-dir">Next →</span>
+            <span class="nav-card-name">${esc(next.common)}</span>
+            <span class="nav-card-sci">${esc(next.sci)}</span>
+          </a>
+        </div>
+      </div>
+    </nav>`;
+  }
+
+  function renderNotFound() {
+    main.innerHTML = `<div class="not-found">
+      <h1 class="not-found__title">Plant not found</h1>
+      <p class="not-found__sub">That species isn't in our collection yet.</p>
+      <a href="../index.html" class="not-found__link">Back to Secret Garden</a>
+    </div>`;
+  }
+
+  /* ── Nav scroll ─────────────────────────────────────────────── */
+  const nav = document.getElementById('nav');
+  const tick = () => nav.classList.toggle('is-scrolled', scrollY > 56);
+  addEventListener('scroll', tick, {passive: true});
+  tick();
+  </script>
+
+</body>
+</html>
